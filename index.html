@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise Cyber Risk Dashboard — Board Report Q2 2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0d0f12;
+    --surface: #13161a;
+    --surface2: #1a1e24;
+    --surface3: #21262e;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaed;
+    --text2: #8b9099;
+    --text3: #5a6270;
+    --blue: #3b82f6;
+    --blue-dim: rgba(59,130,246,0.15);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.12);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245,158,11,0.12);
+    --green: #10b981;
+    --green-dim: rgba(16,185,129,0.12);
+    --fs: #6366f1;
+    --hc: #06b6d4;
+    --tech: #8b5cf6;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 14px; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    background: rgba(13,15,18,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 28px; height: 28px;
+    background: var(--blue);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .brand-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text3);
+  }
+  .badge {
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+  }
+  .badge-mock { background: var(--amber-dim); color: var(--amber); }
+  .badge-q2 { background: var(--blue-dim); color: var(--blue); }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+  /* PAGE HEADER */
+  .page-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+  .page-title { font-size: 26px; font-weight: 300; letter-spacing: -0.02em; }
+  .page-title strong { font-weight: 600; }
+  .page-sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+  .industry-switcher {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 3px;
+    gap: 3px;
+  }
+  .ind-btn {
+    padding: 7px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text2);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .ind-btn:hover { color: var(--text); background: var(--surface2); }
+  .ind-btn.active { background: var(--surface3); color: var(--text); }
+  .ind-btn.active[data-ind="fs"] { color: #818cf8; }
+  .ind-btn.active[data-ind="hc"] { color: var(--hc); }
+  .ind-btn.active[data-ind="tech"] { color: #a78bfa; }
+
+  /* METRIC STRIP */
+  .metric-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .metric-card.red::before { background: var(--red); }
+  .metric-card.amber::before { background: var(--amber); }
+  .metric-card.green::before { background: var(--green); }
+  .metric-card.blue::before { background: var(--blue); }
+  .metric-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .metric-value { font-size: 22px; font-weight: 600; font-family: 'DM Mono', monospace; }
+  .metric-value.red { color: var(--red); }
+  .metric-value.amber { color: var(--amber); }
+  .metric-value.green { color: var(--green); }
+  .metric-value.blue { color: var(--blue); }
+  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* MAIN GRID */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text3);
+  }
+
+  /* RISK TABLE */
+  .risk-table { width: 100%; }
+  .risk-row {
+    display: grid;
+    grid-template-columns: 1fr 100px 90px 72px;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .risk-row:last-child { border-bottom: none; }
+  .risk-name { font-size: 12px; color: var(--text); }
+  .risk-bar-wrap { display: flex; align-items: center; gap: 6px; }
+  .risk-bar-track { flex: 1; height: 4px; background: var(--surface3); border-radius: 2px; overflow: hidden; }
+  .risk-bar-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+  .risk-prob { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; min-width: 26px; text-align: right; }
+  .risk-exposure { font-size: 11px; color: var(--text2); font-family: 'DM Mono', monospace; text-align: right; }
+  .sev-pill {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+  }
+  .sev-critical { background: var(--red-dim); color: #fca5a5; }
+  .sev-high { background: var(--amber-dim); color: #fcd34d; }
+  .sev-medium { background: rgba(99,102,241,0.12); color: #a5b4fc; }
+
+  /* CONTROLS */
+  .control-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .control-row:last-child { border-bottom: none; }
+  .control-name { font-size: 12px; color: var(--text); width: 148px; flex-shrink: 0; }
+  .control-bar-track { flex: 1; height: 6px; background: var(--surface3); border-radius: 3px; overflow: hidden; }
+  .control-bar-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+  .control-score { font-size: 11px; font-weight: 500; font-family: 'DM Mono', monospace; min-width: 34px; text-align: right; }
+
+  /* TREND GRID */
+  .trend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .chart-wrap { position: relative; width: 100%; height: 160px; }
+
+  /* EXEC NOTE */
+  .exec-note {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .exec-note-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .exec-note-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--blue); margin-bottom: 4px; font-weight: 500; }
+  .exec-note-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2rem;
+  }
+  .footer a { color: var(--text3); text-decoration: none; }
+  .footer a:hover { color: var(--text2); }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 16px; }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text3); }
+  .leg-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  /* PANEL */
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .panel { animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .metric-strip { grid-template-columns: repeat(2, 1fr); }
+    .trend-grid { grid-template-columns: 1fr; }
+    .page-header { grid-template-columns: 1fr; }
+    .risk-row { grid-template-columns: 1fr 80px 72px; }
+    .risk-exposure { display: none; }
+  }
+  @media (max-width: 600px) {
+    .main { padding: 1rem; }
+    .header { padding: 0 1rem; }
+    .metric-strip { grid-template-columns: 1fr 1fr; }
+    .ind-btn { padding: 7px 10px; font-size: 11px; }
+  }
+
+  /* PDF EXPORT BUTTON */
+  .export-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: 7px;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .export-btn:hover { background: var(--surface2); color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .export-btn svg { width: 13px; height: 13px; opacity: 0.7; }
+
+  /* PRINT / PDF STYLES */
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { background: #0d0f12 !important; }
+    .header { position: static !important; backdrop-filter: none !important; }
+    .export-btn { display: none !important; }
+    .industry-switcher { display: none !important; }
+    .panel { display: block !important; page-break-after: always; }
+    .panel:last-child { page-break-after: avoid; }
+    .print-industry-label {
+      display: block !important;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #5a6270;
+      margin-bottom: 1rem;
+      font-family: 'DM Mono', monospace;
+    }
+    .chart-wrap { height: 130px !important; }
+    .main { padding: 1rem !important; }
+    @page { margin: 1cm; size: A4 landscape; }
+  }
+  .print-industry-label { display: none; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <div class="brand-icon">⬡</div>
+    <span class="brand-name">CyberRisk Intelligence</span>
+  </div>
+  <div class="header-meta">
+    <span class="badge badge-q2">Q2 2025</span>
+    <span class="badge badge-mock">MOCK DATA</span>
+    <span>Board Report</span>
+    <button class="export-btn" onclick="exportPDF()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M8 2v8M5 7l3 3 3-3M2 11v1a2 2 0 002 2h8a2 2 0 002-2v-1"/>
+      </svg>
+      Export PDF
+    </button>
+  </div>
+</header>
+
+<main class="main">
+  <div class="page-header">
+    <div>
+      <div class="page-title"><strong>Enterprise Cyber Risk</strong> Dashboard</div>
+      <div class="page-sub">Financial exposure · Control confidence · Trendlines · Executive summary</div>
+    </div>
+    <div class="industry-switcher">
+      <button class="ind-btn active" data-ind="fs" onclick="switchInd('fs',this)">Financial Services</button>
+      <button class="ind-btn" data-ind="hc" onclick="switchInd('hc',this)">Healthcare</button>
+      <button class="ind-btn" data-ind="tech" onclick="switchInd('tech',this)">Technology / SaaS</button>
+    </div>
+  </div>
+
+  <div id="panel-fs" class="panel active"><div class="print-industry-label">Industry: Financial Services</div></div>
+  <div id="panel-hc" class="panel"><div class="print-industry-label">Industry: Healthcare</div></div>
+  <div id="panel-tech" class="panel"><div class="print-industry-label">Industry: Technology / SaaS</div></div>
+</main>
+
+<footer class="footer">
+  <span>Built by Rafat Yazdani · Cybersecurity &amp; Technology Strategy</span>
+  <span>Mock data for illustrative purposes only · Not actual organizational risk data</span>
+</footer>
+
+<script>
+const DATA = {
+  fs: {
+    accent: '#6366f1',
+    metrics:[
+      {label:"Total risk exposure",value:"$284M",sub:"5th–95th percentile range",cls:"red"},
+      {label:"Top risk scenario",value:"Ransomware",sub:"$47M–$112M estimated loss",cls:"red"},
+      {label:"Avg control confidence",value:"61%",sub:"Across 8 capability domains",cls:"amber"},
+      {label:"Open critical findings",value:"14",sub:"3 escalated to board",cls:"red"}
+    ],
+    risks:[
+      {name:"Ransomware – core banking systems",exposure:"$47M–$112M",prob:72,sev:"Critical"},
+      {name:"Insider threat – trading data exfil",exposure:"$28M–$74M",prob:41,sev:"High"},
+      {name:"Third-party payment processor breach",exposure:"$22M–$58M",prob:55,sev:"High"},
+      {name:"Cloud misconfiguration – customer PII",exposure:"$18M–$44M",prob:63,sev:"High"},
+      {name:"Wire fraud via BEC / credential theft",exposure:"$12M–$31M",prob:58,sev:"High"},
+      {name:"Regulatory non-compliance (DORA/SOX)",exposure:"$8M–$22M",prob:35,sev:"Medium"},
+      {name:"DDoS – online banking availability",exposure:"$5M–$14M",prob:48,sev:"Medium"},
+      {name:"ATM / POS skimming network",exposure:"$3M–$9M",prob:29,sev:"Medium"}
+    ],
+    controls:[
+      {name:"Identity & access mgmt",score:74},
+      {name:"Endpoint detection",score:68},
+      {name:"Data loss prevention",score:55},
+      {name:"Third-party risk",score:48},
+      {name:"Incident response",score:71},
+      {name:"Cloud security posture",score:52},
+      {name:"Privileged access mgmt",score:63},
+      {name:"Security awareness",score:60}
+    ],
+    trend:{labels:["Q2 '24","Q3 '24","Q4 '24","Q1 '25","Q2 '25"],
+      exposure:[310,295,278,267,284],
+      confidence:[54,56,57,60,61]},
+    note:"DORA compliance deadline accelerates remediation priority for third-party and cloud controls. Board recommendation: fund PAM uplift and DLP gap closure in H2. Wire fraud risk warrants dedicated BEC simulation program."
+  },
+  hc: {
+    accent: '#06b6d4',
+    metrics:[
+      {label:"Total risk exposure",value:"$198M",sub:"5th–95th percentile range",cls:"red"},
+      {label:"Top risk scenario",value:"EHR Ransomware",sub:"$38M–$94M estimated loss",cls:"red"},
+      {label:"Avg control confidence",value:"54%",sub:"Across 8 capability domains",cls:"amber"},
+      {label:"Open critical findings",value:"19",sub:"5 are HIPAA-related",cls:"red"}
+    ],
+    risks:[
+      {name:"Ransomware – EHR / clinical systems",exposure:"$38M–$94M",prob:68,sev:"Critical"},
+      {name:"PHI breach – cloud storage exposure",exposure:"$24M–$61M",prob:57,sev:"Critical"},
+      {name:"Medical device compromise (IoMT)",exposure:"$18M–$47M",prob:44,sev:"High"},
+      {name:"Third-party vendor PHI exfiltration",exposure:"$15M–$39M",prob:51,sev:"High"},
+      {name:"HIPAA audit failure / OCR penalty",exposure:"$10M–$28M",prob:39,sev:"High"},
+      {name:"BEC – financial wire redirect",exposure:"$7M–$19M",prob:46,sev:"Medium"},
+      {name:"Operational downtime – patient safety",exposure:"$6M–$16M",prob:40,sev:"Medium"},
+      {name:"Supply chain pharma data theft",exposure:"$4M–$11M",prob:31,sev:"Medium"}
+    ],
+    controls:[
+      {name:"PHI access controls",score:58},
+      {name:"Medical device security",score:39},
+      {name:"Data encryption at rest",score:62},
+      {name:"Third-party risk",score:44},
+      {name:"Incident response",score:65},
+      {name:"HIPAA compliance program",score:57},
+      {name:"Vulnerability management",score:51},
+      {name:"Security awareness",score:55}
+    ],
+    trend:{labels:["Q2 '24","Q3 '24","Q4 '24","Q1 '25","Q2 '25"],
+      exposure:[175,182,190,195,198],
+      confidence:[49,50,51,53,54]},
+    note:"Risk exposure trending upward — driven by IoMT proliferation and unresolved third-party vendor gaps. Medical device security score (39%) is below acceptable threshold and represents a patient safety risk, not just a cyber risk. Dedicated IoMT security program funding recommended."
+  },
+  tech: {
+    accent: '#8b5cf6',
+    metrics:[
+      {label:"Total risk exposure",value:"$156M",sub:"5th–95th percentile range",cls:"amber"},
+      {label:"Top risk scenario",value:"Supply Chain Attack",sub:"$31M–$78M estimated loss",cls:"amber"},
+      {label:"Avg control confidence",value:"72%",sub:"Across 8 capability domains",cls:"green"},
+      {label:"Open critical findings",value:"8",sub:"2 escalated to board",cls:"amber"}
+    ],
+    risks:[
+      {name:"Software supply chain compromise",exposure:"$31M–$78M",prob:49,sev:"Critical"},
+      {name:"Customer data breach – multi-tenant",exposure:"$24M–$62M",prob:44,sev:"High"},
+      {name:"API abuse / credential stuffing",exposure:"$14M–$36M",prob:61,sev:"High"},
+      {name:"Cloud account takeover (IAM)",exposure:"$11M–$29M",prob:53,sev:"High"},
+      {name:"Insider threat – IP theft",exposure:"$9M–$24M",prob:37,sev:"High"},
+      {name:"Ransomware – CI/CD pipeline",exposure:"$8M–$21M",prob:35,sev:"Medium"},
+      {name:"DDoS – SLA breach / churn risk",exposure:"$5M–$13M",prob:42,sev:"Medium"},
+      {name:"GDPR / CCPA enforcement action",exposure:"$3M–$9M",prob:28,sev:"Medium"}
+    ],
+    controls:[
+      {name:"Cloud security posture",score:78},
+      {name:"Identity & access mgmt",score:81},
+      {name:"Supply chain / SBOM",score:58},
+      {name:"API security",score:69},
+      {name:"Incident response",score:77},
+      {name:"Vulnerability management",score:74},
+      {name:"Data classification",score:61},
+      {name:"Security awareness",score:72}
+    ],
+    trend:{labels:["Q2 '24","Q3 '24","Q4 '24","Q1 '25","Q2 '25"],
+      exposure:[184,172,163,159,156],
+      confidence:[64,66,68,70,72]},
+    note:"Risk posture improving quarter-over-quarter — the only industry with declining exposure trend. Supply chain remains the top unresolved risk; SBOM program is in flight but below target maturity. SOC 2 Type II renewal due Q3. Recommend SBOM tooling investment to close the gap before year-end."
+  }
+};
+
+const chartInstances = {};
+const rendered = {};
+
+function sevClass(s) {
+  return s === 'Critical' ? 'sev-critical' : s === 'High' ? 'sev-high' : 'sev-medium';
+}
+function sevBarColor(s) {
+  return s === 'Critical' ? '#ef4444' : s === 'High' ? '#f59e0b' : '#6366f1';
+}
+function controlColor(score) {
+  if (score >= 70) return '#10b981';
+  if (score >= 55) return '#f59e0b';
+  return '#ef4444';
+}
+
+function renderPanel(id) {
+  if (rendered[id]) return;
+  rendered[id] = true;
+  const d = DATA[id];
+  const el = document.getElementById('panel-' + id);
+
+  el.innerHTML = `
+    <div class="metric-strip">
+      ${d.metrics.map(m => `
+        <div class="metric-card ${m.cls}">
+          <div class="metric-label">${m.label}</div>
+          <div class="metric-value ${m.cls}">${m.value}</div>
+          <div class="metric-sub">${m.sub}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Risk scenarios — financial exposure &amp; likelihood</div>
+          <div class="legend">
+            <div class="leg-item"><div class="leg-dot" style="background:#ef4444"></div>Critical</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#f59e0b"></div>High</div>
+            <div class="leg-item"><div class="leg-dot" style="background:#6366f1"></div>Medium</div>
+          </div>
+        </div>
+        <div class="risk-table">
+          <div class="risk-row" style="padding-bottom:6px; border-bottom: 1px solid var(--border2);">
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Scenario</div>
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Likelihood</div>
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;text-align:right">Est. loss range</div>
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;text-align:center">Severity</div>
+          </div>
+          ${d.risks.map(r => `
+            <div class="risk-row">
+              <div class="risk-name">${r.name}</div>
+              <div class="risk-bar-wrap">
+                <div class="risk-bar-track"><div class="risk-bar-fill" style="width:${r.prob}%;background:${sevBarColor(r.sev)}"></div></div>
+                <div class="risk-prob">${r.prob}%</div>
+              </div>
+              <div class="risk-exposure">${r.exposure}</div>
+              <span class="sev-pill ${sevClass(r.sev)}">${r.sev}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Control confidence scores</div>
+        </div>
+        ${d.controls.map(c => `
+          <div class="control-row">
+            <div class="control-name">${c.name}</div>
+            <div class="control-bar-track">
+              <div class="control-bar-fill" style="width:${c.score}%;background:${controlColor(c.score)}"></div>
+            </div>
+            <div class="control-score" style="color:${controlColor(c.score)}">${c.score}%</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="trend-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Risk exposure trend</div>
+          <div class="leg-item" style="font-size:11px;color:var(--text3)">Financial exposure ($M) · 5-quarter view</div>
+        </div>
+        <div class="chart-wrap"><canvas id="exp-${id}" role="img" aria-label="Line chart showing risk exposure trend over five quarters for ${id}"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Control confidence trend</div>
+          <div class="leg-item" style="font-size:11px;color:var(--text3)">Avg score (%) · 5-quarter view</div>
+        </div>
+        <div class="chart-wrap"><canvas id="conf-${id}" role="img" aria-label="Line chart showing control confidence trend over five quarters for ${id}"></canvas></div>
+      </div>
+    </div>
+
+    <div class="exec-note">
+      <div class="exec-note-icon">◈</div>
+      <div>
+        <div class="exec-note-label">Board recommendation</div>
+        <div class="exec-note-text">${d.note}</div>
+      </div>
+    </div>
+  `;
+
+  setTimeout(() => {
+    const isDark = true;
+    const gridColor = 'rgba(255,255,255,0.05)';
+    const tickColor = '#5a6270';
+    const baseOpts = {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        backgroundColor: '#1a1e24', titleColor: '#e8eaed', bodyColor: '#8b9099',
+        borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1
+      }},
+      scales: {
+        x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11, family: 'DM Mono' }}},
+        y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11, family: 'DM Mono' }}}
+      }
+    };
+
+    const expCtx = document.getElementById('exp-' + id).getContext('2d');
+    if (chartInstances['exp-' + id]) chartInstances['exp-' + id].destroy();
+    chartInstances['exp-' + id] = new Chart(expCtx, {
+      type: 'line',
+      data: {
+        labels: d.trend.labels,
+        datasets: [{
+          data: d.trend.exposure,
+          borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.07)',
+          borderWidth: 2, pointRadius: 4, pointBackgroundColor: '#ef4444',
+          tension: 0.35, fill: true
+        }]
+      },
+      options: { ...baseOpts, scales: { ...baseOpts.scales,
+        y: { ...baseOpts.scales.y, ticks: { ...baseOpts.scales.y.ticks, callback: v => '$' + v + 'M' }}
+      }}
+    });
+
+    const confCtx = document.getElementById('conf-' + id).getContext('2d');
+    if (chartInstances['conf-' + id]) chartInstances['conf-' + id].destroy();
+    chartInstances['conf-' + id] = new Chart(confCtx, {
+      type: 'line',
+      data: {
+        labels: d.trend.labels,
+        datasets: [{
+          data: d.trend.confidence,
+          borderColor: d.accent, backgroundColor: d.accent + '18',
+          borderWidth: 2, pointRadius: 4, pointBackgroundColor: d.accent,
+          tension: 0.35, fill: true
+        }]
+      },
+      options: { ...baseOpts, scales: { ...baseOpts.scales,
+        y: { ...baseOpts.scales.y, min: 40, max: 100, ticks: { ...baseOpts.scales.y.ticks, callback: v => v + '%' }}
+      }}
+    });
+  }, 80);
+}
+
+function switchInd(id, btn) {
+  document.querySelectorAll('.ind-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + id).classList.add('active');
+  renderPanel(id);
+}
+
+function exportPDF() {
+  const btn = document.querySelector('.export-btn');
+  btn.textContent = 'Preparing…';
+  btn.disabled = true;
+
+  renderPanel('fs');
+  renderPanel('hc');
+  renderPanel('tech');
+
+  document.querySelectorAll('.panel').forEach(p => p.classList.add('active'));
+
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      const activeId = document.querySelector('.ind-btn.active').dataset.ind;
+      document.getElementById('panel-' + activeId).classList.add('active');
+      btn.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="width:13px;height:13px;opacity:.7"><path d="M8 2v8M5 7l3 3 3-3M2 11v1a2 2 0 002 2h8a2 2 0 002-2v-1"/></svg> Export PDF`;
+      btn.disabled = false;
+    }, 500);
+  }, 600);
+}
+
+renderPanel('fs');
+</script>
+</body>
+</html>
