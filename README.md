@@ -153,4 +153,21 @@ MIT — use it, fork it, adapt it. Attribution appreciated but not required.
 
 ---
 
+## Related artifacts in the portfolio
+
+- This is the **static, single-page board view**. For a **live, multi-client, consultant-operated** version with editable FAIR parameters, PDF export, and unit tests, see [`CRQ-Dashboard`](https://github.com/rafatyazdani/CRQ-Dashboard).
+- For the **underlying methodology** (FAIR Monte Carlo notebooks), see [`cyber-risk-quantification`](https://github.com/rafatyazdani/cyber-risk-quantification).
+- For **control investment ROI** modelling (which controls earn their cost), see [`cyber-roi-calculator`](https://github.com/rafatyazdani/cyber-roi-calculator).
+- For **FinTech-specific** risk and regulatory tail-risk modelling, see [`fintech-security-dashboard`](https://github.com/rafatyazdani/fintech-security-dashboard).
+
+---
+
+**Built by Rafat Yazdani** — CPA · CISSP · CISA · CCSK · AWS Certified
+Security Strategy & Cyber Risk Quantification — Accenture Security
+
+> Methodology backbone: **CRQ-F Framework** (Cyber Risk Quantification — Financial). Phase 5 — Board Risk P&L.
+> Portfolio overview: [github.com/rafatyazdani](https://github.com/rafatyazdani) — Methodology · Quantification math · Consulting products · Governance & maturity · Operations · Board output.
+
+---
+
 *All data in this dashboard is mock / illustrative. It does not represent any real organization's risk posture.*
