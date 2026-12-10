@@ -136,7 +136,7 @@ Control confidence scores represent a simplified maturity model for demonstratio
 
 ## Context
 
-This dashboard is one artifact in a broader [Security Strategy Playbook](https://github.com/rafatyazdani/Cloud-Governance) covering:
+This dashboard is one artifact in a broader [security strategy portfolio](https://github.com/rafatyazdani) covering:
 
 - How to build a security operating model
 - How to design a cloud governance framework
